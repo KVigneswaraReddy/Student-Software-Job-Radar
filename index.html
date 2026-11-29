@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CareerDesk: Student Placement and Career Development Portal</title>
+<meta name="description" content="Jobs, internships, company recruitment procedures, placement preparation and an interview coach for students and freshers.">
+<meta property="og:title" content="CareerDesk">
+<meta property="og:description" content="Student placement and career development portal.">
+<meta property="og:type" content="website">
+<style>
+:root{--bg:#f2f7fd;--card:#fff;--ink:#10233f;--mute:#52647f;--line:#d6e4f5;--navy:#0b2447;--teal:#0f766e;--soft:#e3f0fd;--onteal:#fff}
+:root[data-theme=dark]{--bg:#081629;--card:#10233f;--ink:#e8f1fc;--mute:#a3b8d4;--line:#26406a;--navy:#050f1f;--teal:#2dd4bf;--soft:#173257;--onteal:#04211d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+header{background:var(--navy);color:#fff;padding:12px 16px;box-shadow:0 2px 12px #0003}
+.bar-top{display:flex;justify-content:space-between;align-items:center;max-width:1100px;margin:auto}.brand{font-size:1.4rem}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:1100px;margin:12px auto 0}
+nav button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px;line-height:1.2;font-weight:600;color:#fff;background:#ffffff12;border:1px solid #ffffff26;border-radius:12px;transition:background .15s,transform .15s}
+nav button:hover{background:#ffffff26;transform:translateY(-1px)}
+nav button[aria-selected=true]{background:linear-gradient(135deg,#0f766e,#1d6fa5);border-color:#7dd3fc;color:#fff;box-shadow:0 4px 14px #0006}
+header #theme{background:transparent;color:#fff;border-radius:20px}
+main{max-width:1100px;margin:auto;padding:16px}h1{font-size:1.5rem}h2{font-size:1.15rem}h3{margin:0 0 4px;font-size:1rem}
+button,.btn,input,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px}
+button,.btn{cursor:pointer;text-decoration:none;display:inline-block}.primary,.chips button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--onteal)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;overflow-wrap:anywhere}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}.grid .card{margin:0}
+.mute{color:var(--mute);font-size:14px}a{color:var(--teal)}a.primary{color:var(--onteal)}
+.head{display:flex;gap:10px;align-items:flex-start}.logo{flex:none;width:40px;height:40px;border-radius:10px;background:var(--soft);display:grid;place-items:center;font-weight:700}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 10px;margin:10px 0;font-size:14px}dt{color:var(--mute)}dd{margin:0}
+.actions,.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}summary{cursor:pointer;font-weight:600}
+pre{white-space:pre-wrap;background:var(--soft);padding:10px;border-radius:8px;font-size:14px}textarea{width:100%;min-height:120px;font-family:ui-monospace,monospace}
+.msg{padding:10px 14px;border-radius:12px;margin:8px 0;max-width:92%;white-space:pre-wrap;background:var(--card);border:1px solid var(--line)}.me{margin-left:auto;background:var(--soft)}
+.meter{height:9px;background:var(--line);border-radius:5px}.meter i{display:block;height:9px;border-radius:5px;background:var(--teal)}
+select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px;width:100%}
+.selects{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;align-items:end;margin:8px 0}.selects label{font-size:14px;color:var(--mute)}
+.live{display:flex;gap:10px;align-items:center}.live p{flex:1;margin:0}.dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--teal);animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.3}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:640px){nav{grid-template-columns:repeat(2,1fr)}nav button{font-size:14px;justify-content:flex-start}}
+@media(max-width:640px){nav button span:last-child{text-align:left}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar-top"><strong class="brand">CareerDesk</strong><button id="theme" type="button">Dark / light</button></div>
+  <nav id="nav" role="tablist" aria-label="Sections"></nav>
+</header>
+<main>
+  <div class="live"><span class="dot" aria-hidden="true"></span><p id="status" class="mute" role="status">Loading…</p><button id="refresh" type="button">↻ Refresh now</button></div>
+
+  <section id="home">
+    <h1>Your placement desk</h1>
+    <div id="stats" class="grid"></div>
+    <h2>Latest jobs</h2><div id="home-jobs" class="grid"></div>
+    <h2>Latest internships</h2><div id="home-interns" class="grid"></div>
+    <h2>Fresher drives and IT recruitment updates</h2><div id="home-drives" class="grid"></div>
+    <h2>Company procedures and interview preparation</h2>
+    <p><button data-go="companies">Company procedures</button> <button data-go="prep">Learning modules</button> <button data-go="coach">Interview coach</button> <button data-go="resources">Career resources</button></p>
+    <h2>Your placement readiness</h2><div id="readiness" class="card"></div>
+  </section>
+
+  <section id="jobs" hidden><h1>Latest jobs</h1><div id="job-selects" class="selects"></div><div id="job-filters" class="chips"></div><div id="job-list"></div></section>
+  <section id="internships" hidden><h1>Internships</h1><div id="intern-selects" class="selects"></div><div id="intern-list"></div></section>
+  <section id="companies" hidden><h1>Company recruitment</h1><p class="mute">Always confirm dates and eligibility on the official site before applying. Letter badges are used instead of company logos.</p><div id="company-list"></div></section>
+  <section id="prep" hidden><h1>Placement preparation</h1><div id="modules"></div></section>
+  <section id="coach" hidden>
+    <h1>Interview coach</h1>
+    <p class="mute">Rule-based practice assistant, not a live AI model. Code you type is not executed. Progress stays in this browser.</p>
+    <div id="chat" aria-live="polite"></div><div id="reply"></div>
+  </section>
+
+  <section id="resources" hidden>
+    <h1>Career resources</h1>
+    <details class="card" open><summary>Resume preparation</summary><ul><li>One page for freshers; plain layout that software can read.</li><li>Order: contact, skills, projects, education, internships, achievements.</li><li>For each project: problem, what you did, tools, result.</li><li>Match keywords to the job description, only where true.</li></ul></details>
+    <details class="card"><summary>Resume templates</summary><h3>Fresher</h3><pre>NAME | Phone | Email | City | GitHub / portfolio
+SUMMARY: Final-year [branch] student seeking [role]; skilled in [2-3 skills].
+SKILLS: Languages | Tools | Databases
+PROJECTS: Title (tools)
+ - Built ... for ... 
+ - Result: ...
+EDUCATION: Degree, College, Year, CGPA
+ACHIEVEMENTS / CERTIFICATIONS</pre><h3>Experienced</h3><pre>NAME | Contact
+SUMMARY: [Role] with [N] years in [domain].
+EXPERIENCE: Company, Role, Dates
+ - Action + measurable result
+SKILLS | EDUCATION</pre></details>
+    <details class="card"><summary>Technical interview tips</summary><ul><li>Restate the problem and ask about limits.</li><li>Say a simple solution first, then improve it.</li><li>Test with an empty input and an edge case.</li><li>If you do not know, say what you do know and how you would find out.</li></ul></details>
+    <details class="card"><summary>HR interview questions</summary><ol><li>Tell me about yourself.</li><li>Why do you want to join us?</li><li>What are your strengths and one weakness you are working on?</li><li>Describe a conflict in a team and what you did.</li><li>Are you willing to relocate?</li><li>Do you have questions for us?</li></ol></details>
+    <details class="card"><summary>Group discussion</summary><ul><li>Open only if you understand the topic.</li><li>Make short points with an example.</li><li>Build on others; invite quieter members.</li><li>Summarise fairly at the end.</li></ul></details>
+    <details class="card"><summary>Communication skills</summary><ul><li>Record a one-minute answer daily and listen back.</li><li>Use short sentences and pause instead of filler words.</li><li>Read one article aloud and summarise it.</li></ul></details>
+    <details class="card"><summary>Aptitude preparation</summary><ul><li>Learn percentages, ratios, time-work, speed, probability.</li><li>Practise timed sets of 20 questions.</li><li>Keep an error notebook.</li></ul></details>
+    <details class="card"><summary>Coding practice</summary><ul><li>Order: arrays, strings, hashing, two pointers, stacks, queues, linked lists, trees, graphs, dynamic programming.</li><li>Write the complexity of every solution.</li><li>Redo failed problems after three days.</li></ul></details>
+    <details class="card"><summary>Recruitment scam awareness</summary><ul><li>Do not pay for a job, interview or offer letter.</li><li>Check the sender's domain against the official site.</li><li>Never share OTPs, passwords or card details.</li><li>In India, report cyber fraud at the 1930 helpline or cybercrime.gov.in.</li></ul></details>
+  </section>
+
+  <section id="about" hidden>
+    <h1>About and contact</h1>
+    <div class="card"><h2>About</h2><p>CareerDesk helps students and professionals find openings and prepare for placements. It is independent and is not affiliated with, or endorsed by, any company named here.</p></div>
+    <div class="card"><h2>Contact</h2><p id="contact"></p></div>
+    <div class="card"><h2>Report a bad listing</h2><p>Use "Report" on any listing, or describe the problem to the contact above.</p></div>
+    <div class="card"><h2>Privacy policy</h2><p>This site has no accounts or database. Saved jobs, theme, learning progress and coach results are stored only in your browser; clearing site data removes them. Job data is requested from Jobicy, Remote OK, Arbeitnow, Greenhouse and Lever, which, like any host, can see your IP address. If published on GitHub Pages, GitHub also processes visit data.</p><button id="clear" type="button">Clear my saved data</button></div>
+    <div class="card"><h2>Terms and conditions</h2><p>Information is provided for guidance, without warranty. Listings and procedures can change or be wrong; confirm on the official site. CareerDesk does not charge candidates, process applications or guarantee placement. Listing content belongs to its source.</p></div>
+  </section>
+<p class="mute">Job data: <a href="https://jobicy.com" target="_blank" rel="noopener">Jobicy</a>, <a href="https://remoteok.com" target="_blank" rel="noopener">Remote OK</a>, <a href="https://www.arbeitnow.com" target="_blank" rel="noopener">Arbeitnow</a>, and company boards on Greenhouse and Lever.</p>
+</main>
+<script>
+window.CAREERDESK_DATA = {"jobs": {"updated": null, "items": [], "errors": []}, "internships": {"updated": null, "items": [], "errors": []}, "companies": {"checked": "2026-11-29", "companies": [{"name": "Infosys", "website": "https://www.infosys.com/careers/apply.html", "linkSeen": true, "officialProcess": false, "process": ["Registration", "Online assessment (aptitude, reasoning, verbal)", "Coding assessment", "Technical interview", "HR interview", "Final selection"], "processNote": "Indicative general pattern. Not confirmed for any current drive.", "verified": "", "tips": "Be fluent in one language, OOP and SQL. Explain your final-year project clearly.", "questions": ["Explain the four OOP principles with examples.", "Write logic to check whether a string is a palindrome.", "What is normalisation?"], "drives": []}, {"name": "TCS", "website": "https://www.tcs.com/careers/india", "linkSeen": true, "officialProcess": false, "process": ["Registration", "Online assessment (aptitude, reasoning, verbal)", "Coding assessment", "Technical interview", "HR interview", "Final selection"], "processNote": "Indicative general pattern. Not confirmed for any current drive.", "verified": "", "tips": "Practise timed aptitude and coding. Know your resume line by line.", "questions": ["Find the second largest number in an array.", "What is the difference between a process and a thread?", "Why do you want to join TCS?"], "drives": [{"program": "TCS All India NQT Hiring (2024, 2025, 2026 batches)", "status": "Closed", "qualification": "B.E/B.Tech, M.E/M.Tech, MCA, M.Sc/M.S", "branches": "Any specialisation (AICTE/UGC recognised)", "year": "2024, 2025, 2026", "criteria": "60% or equivalent CGPA in Class 10, 12, diploma, UG and PG; no pending backlogs; gap up to 24 months; age 18-28", "salary": "Prime UG 9.09-9.30 LPA; Digital UG 7.09-7.30 LPA (0-1 year experience); Ninja minimum 3.4 LPA UG", "deadline": "2026-03-20", "apply": "https://www.tcs.com/careers/india/tcs-all-india-nqt-hiring", "verified": "2026-11-29", "stages": ["Registration on TCS NextStep and 'Apply for Drive'", "In-centre test: foundation (numerical, verbal, reasoning)", "Advanced section with coding (needed for Prime/Digital)", "Interview", "Document verification and joining"]}]}, {"name": "Wipro", "website": "https://careers.wipro.com/", "linkSeen": true, "officialProcess": false, "process": ["Registration", "Online assessment (aptitude, reasoning, verbal)", "Coding assessment", "Technical interview", "HR interview", "Final selection"], "processNote": "Indicative general pattern. Not confirmed for any current drive.", "verified": "", "tips": "Prepare aptitude, written English and basic coding.", "questions": ["Reverse a linked list: explain the approach.", "What is polymorphism?", "Describe a time you worked in a team."], "drives": []}, {"name": "Capgemini", "website": "https://www.capgemini.com/in-en/careers/join-capgemini/recruitment-process/", "linkSeen": true, "officialProcess": true, "process": ["Application with CV", "Screening and role matching", "HR screening call and possible proctored assessments", "Technical interview(s)", "HR behavioural interview", "Offer and background verification"], "processNote": "Summarised from the company's own page.", "verified": "2026-11-29", "tips": "Revise OOP and SQL; prepare for proctored technical and language assessments. Capgemini says it never asks for fees.", "questions": ["What is a join? Name its types.", "Explain exception handling.", "Tell me about a challenge you solved."], "drives": []}, {"name": "Cognizant", "website": "https://careers.cognizant.com/india-en/pathways-and-programs/genc-program/", "linkSeen": true, "officialProcess": true, "process": ["Application", "Initial screening", "Assessments", "Interviews", "Result"], "processNote": "Summarised from the company's own page.", "verified": "2026-11-29", "tips": "Work on communication and aptitude; revise your chosen programming language.", "questions": ["Difference between array and linked list?", "What is a primary key?", "Where do you see yourself in three years?"], "drives": [{"program": "Generation Cognizant (GenC): Analyst Trainee", "status": "Listed; no deadline published", "qualification": "3-year full-time UG degree (BCA, BSc, BA, BCom, BBA, BVoc, BMS)", "branches": "See degree list (this listing is not for B.E/B.Tech)", "year": "2024, 2025, 2026", "criteria": "Not published on the page", "salary": "Not published", "deadline": "", "apply": "https://careers.cognizant.com/india-en/pathways-and-programs/genc-program/", "verified": "2026-11-29", "stages": ["Application (campus drive or open position)", "Initial screening", "Assessments: communication, aptitude and/or technical", "Interviews", "Result"]}]}, {"name": "Accenture", "website": "https://www.accenture.com/in-en/careers", "linkSeen": true, "officialProcess": true, "process": ["Application confirmation", "Application review", "Contact for interview", "Interviews", "Online skills activity for some roles", "Offer"], "processNote": "Summarised from the company's own page.", "verified": "2026-11-29", "tips": "Match your CV to the role. Some roles include a 30-90 minute online activity.", "questions": ["Explain cloud computing in simple words.", "How do you learn a new technology?", "Describe a project and your role."], "drives": []}, {"name": "HCLTech", "website": "https://www.hcltech.com/careers", "linkSeen": true, "officialProcess": false, "process": ["Registration", "Online assessment (aptitude, reasoning, verbal)", "Coding assessment", "Technical interview", "HR interview", "Final selection"], "processNote": "Indicative general pattern. Not confirmed for any current drive.", "verified": "", "tips": "Revise networking and OS basics along with coding.", "questions": ["What happens when you type a URL in a browser?", "What is deadlock?", "Are you open to relocation and shifts?"], "drives": []}, {"name": "Tech Mahindra", "website": "https://www.techmahindra.com/careers/", "linkSeen": false, "officialProcess": false, "process": ["Registration", "Online assessment (aptitude, reasoning, verbal)", "Coding assessment", "Technical interview", "HR interview", "Final selection"], "processNote": "Indicative general pattern. Not confirmed for any current drive.", "verified": "", "tips": "Prepare spoken English, aptitude and programming basics.", "questions": ["Introduce yourself.", "What is the difference between TCP and UDP?", "Explain inheritance."], "drives": []}, {"name": "LTIMindtree", "website": "https://www.ltm.com/india-careers", "linkSeen": true, "officialProcess": false, "process": ["Registration", "Online assessment (aptitude, reasoning, verbal)", "Coding assessment", "Technical interview", "HR interview", "Final selection"], "processNote": "Indicative general pattern. Not confirmed for any current drive.", "verified": "", "tips": "Focus on coding, DBMS and OOP.", "questions": ["Write a program to count vowels in a string.", "What are ACID properties?", "Why should we hire you?"], "drives": []}, {"name": "IBM", "website": "https://www.ibm.com/in-en/careers", "linkSeen": true, "officialProcess": false, "process": ["Registration", "Online assessment (aptitude, reasoning, verbal)", "Coding assessment", "Technical interview", "HR interview", "Final selection"], "processNote": "Indicative general pattern. Not confirmed for any current drive.", "verified": "", "tips": "Show hands-on projects, especially cloud, data or security.", "questions": ["What is an API?", "Difference between supervised and unsupervised learning?", "Describe how you handled feedback."], "drives": []}, {"name": "Deloitte", "website": "https://www.deloitte.com/ui/en/careers/join-deloitte/students.html", "linkSeen": true, "officialProcess": true, "process": ["Prepare resume and transcript details", "Submit a job-specific profile", "Acknowledgement", "Review after the deadline", "Campus interview if selected"], "processNote": "Summarised from Deloitte's global recruitment page; India process may differ.", "verified": "2026-11-29", "tips": "Prepare case-style communication; apply separately for each role.", "questions": ["Walk me through your resume.", "How would you handle an unhappy client?", "What is a SQL GROUP BY?"], "drives": []}, {"name": "Amazon", "website": "https://www.amazon.jobs/student-programs", "linkSeen": true, "officialProcess": false, "process": ["Application and resume screening", "Online coding assessment", "Several technical interviews (data structures, algorithms, design basics)", "Behavioural interview", "Final selection"], "processNote": "Indicative general pattern. Not confirmed for any current drive.", "verified": "", "tips": "Practise data structures and prepare STAR stories about ownership and customers.", "questions": ["Find two numbers in an array that add to a target.", "Tell me about a time you took ownership.", "Design a parking lot's main classes."], "drives": []}, {"name": "Microsoft", "website": "https://careers.microsoft.com/", "linkSeen": false, "officialProcess": false, "process": ["Application and resume screening", "Online coding assessment", "Several technical interviews (data structures, algorithms, design basics)", "Behavioural interview", "Final selection"], "processNote": "Indicative general pattern. Not confirmed for any current drive.", "verified": "", "tips": "Think aloud while coding and test your own solution.", "questions": ["Check whether brackets in a string are balanced.", "How would you test a lift?", "Tell me about a project you are proud of."], "drives": []}, {"name": "Google", "website": "https://www.google.com/about/careers/applications/", "linkSeen": false, "officialProcess": false, "process": ["Application and resume screening", "Online coding assessment", "Several technical interviews (data structures, algorithms, design basics)", "Behavioural interview", "Final selection"], "processNote": "Indicative general pattern. Not confirmed for any current drive.", "verified": "", "tips": "Focus on algorithms and complexity analysis.", "questions": ["Find the first non-repeating character in a string.", "What is the complexity of your solution? Can it improve?", "Describe how you resolved a disagreement."], "drives": []}, {"name": "Zoho", "website": "https://www.zoho.com/careers/", "linkSeen": false, "officialProcess": false, "process": ["Application", "Written aptitude and C output questions", "Programming round", "Advanced programming or design round", "Technical and HR interview", "Final selection"], "processNote": "Indicative general pattern. Not confirmed for any current drive.", "verified": "", "tips": "Practise writing C or Java programs without library shortcuts.", "questions": ["Print a number pattern using loops.", "Predict the output of a pointer expression.", "Design classes for a library system."], "drives": []}, {"name": "Hexaware", "website": "https://hexaware.com/careers/", "linkSeen": false, "officialProcess": false, "process": ["Registration", "Online assessment (aptitude, reasoning, verbal)", "Coding assessment", "Technical interview", "HR interview", "Final selection"], "processNote": "Indicative general pattern. Not confirmed for any current drive.", "verified": "", "tips": "Revise aptitude, communication and one programming language.", "questions": ["What is a constructor?", "Write a query for the highest salary.", "Tell me about your strengths."], "drives": []}, {"name": "Mphasis", "website": "https://careers.mphasis.com/", "linkSeen": false, "officialProcess": false, "process": ["Registration", "Online assessment (aptitude, reasoning, verbal)", "Coding assessment", "Technical interview", "HR interview", "Final selection"], "processNote": "Indicative general pattern. Not confirmed for any current drive.", "verified": "", "tips": "Revise OOP, SQL and spoken English.", "questions": ["Explain method overloading and overriding.", "What is a foreign key?", "Why this company?"], "drives": []}, {"name": "Persistent Systems", "website": "https://careers-persistentsystems.icims.com/jobs/search", "linkSeen": true, "officialProcess": false, "process": ["Registration", "Online assessment (aptitude, reasoning, verbal)", "Coding assessment", "Technical interview", "HR interview", "Final selection"], "processNote": "Indicative general pattern. Not confirmed for any current drive.", "verified": "", "tips": "Strengthen data structures, DBMS, OS and networks.", "questions": ["Explain stack vs queue.", "What is indexing in a database?", "What is virtual memory?"], "drives": []}, {"name": "CGI", "website": "https://www.cgi.com/en/careers", "linkSeen": false, "officialProcess": false, "process": ["Registration", "Online assessment (aptitude, reasoning, verbal)", "Coding assessment", "Technical interview", "HR interview", "Final selection"], "processNote": "Indicative general pattern. Not confirmed for any current drive.", "verified": "", "tips": "Prepare clear project explanations and client-facing communication.", "questions": ["Explain the software development life cycle.", "What is unit testing?", "How do you prioritise tasks?"], "drives": []}]}};
+</script>
+<script>
+/* CareerDesk: navigation, listings, companies, learning modules */
+const CONFIG = { contactEmail: '', greenhouse: ["stripe", "gitlab", "airbnb", "databricks", "mongodb", "enterpret", "thena", "dialpad", "hackerrank"],
+  lever: ["weekdayworks", "stable-money1", "fampay", "epifi", "saviynt"] };
+
+const $ = id => document.getElementById(id);
+function el(tag, text, cls) { const e = document.createElement(tag); if (text !== undefined && text !== '') e.textContent = text; if (cls) e.className = cls; return e; }
+function btn(text, fn, cls) { const b = el('button', text, cls); b.type = 'button'; b.onclick = fn; return b; }
+function safeUrl(u) { try { return new URL(u).protocol === 'https:' ? u : ''; } catch (e) { return ''; } }
+function link(text, url, cls) { const a = el('a', text, cls); a.href = safeUrl(url) || '#'; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; }
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem('cd-' + k)) ?? d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('cd-' + k, JSON.stringify(v)); } catch (e) {} }
+};
+
+/* ---------- navigation and theme ---------- */
+const TABS = {home:'Home', jobs:'Latest Jobs', internships:'Internships', companies:'Company Recruitment', prep:'Placement Preparation', coach:'Interview Coach', resources:'Career Resources', about:'About & Contact'};
+const ICONS = {home:'🏠', jobs:'💼', internships:'🎓', companies:'🏢', prep:'📚', coach:'💬', resources:'🧰', about:'✉️'};
+function show(id) {
+  if (!TABS[id]) id = 'home';
+  for (const k in TABS) { $(k).hidden = k !== id; $('tab-' + k).setAttribute('aria-selected', k === id); }
+  history.replaceState(null, '', '#' + id);
+  if (id === 'home') renderReadiness();
+  window.scrollTo(0, 0);
+}
+for (const k in TABS) { const b = btn('', () => show(k)); const icon = el('span', ICONS[k]); icon.setAttribute('aria-hidden', 'true'); b.append(icon, el('span', TABS[k])); b.id = 'tab-' + k; b.setAttribute('role', 'tab'); $('nav').append(b); }
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
+const setTheme = t => document.documentElement.dataset.theme = t;
+setTheme(store.get('theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+$('theme').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; setTheme(t); store.set('theme', t); };
+$('clear').onclick = () => { try { Object.keys(localStorage).filter(k => k.startsWith('cd-')).forEach(k => localStorage.removeItem(k)); } catch (e) {} location.reload(); };
+if (CONFIG.contactEmail) { const a = el('a', CONFIG.contactEmail); a.href = 'mailto:' + CONFIG.contactEmail; $('contact').append(a); }
+else $('contact').textContent = 'The site owner has not added a contact address yet.';
+
+/* ---------- data ---------- */
+const bundle = window.CAREERDESK_DATA || {jobs:{items:[]}, internships:{items:[]}, companies:{companies:[]}};
+let items = [...bundle.jobs.items, ...bundle.internships.items];
+let companies = bundle.companies.companies;
+let fetchedAt = bundle.jobs.updated;
+let filter = 'All', jobLimit = 30, internLimit = 30;
+const pick = { job: {country:'', company:'', days:''}, intern: {country:'', company:'', days:''} };
+
+const today = () => new Date().toLocaleDateString('en-CA');
+function plain(html) {
+  const parse = h => new DOMParser().parseFromString(h, 'text/html').body.textContent;
+  let h = String(html || ''); if (/&lt;/.test(h)) h = parse(h);
+  return parse(h.replace(/<\/(p|li|div|h\d)>|<br\s*\/?>/gi, '$&\n')).trim();
+}
+const getJSON = async u => { const r = await fetch(u, {signal: AbortSignal.timeout(30000)}); if (!r.ok) throw new Error(r.status); return r.json(); };
+const NAMES = {weekdayworks:'Weekday', 'stable-money1':'Stable Money', fampay:'Fam', epifi:'Epifi', saviynt:'Saviynt', hackerrank:'HackerRank', gitlab:'GitLab', mongodb:'MongoDB'};
+const INTERN = /\b(intern|interns|internship|apprentice|apprenticeship)\b/i;
+function make(title, company, location, url, posted, source, direct, extra) {
+  return {title: plain(title), company: plain(company), location: plain(location), url: safeUrl(url), posted: String(posted || '').slice(0,10),
+    source, direct, deadline: '', salary: '', desc: '', intern: INTERN.test(title), ...extra};
+}
+const LIVE = { Jobicy: async () => (await getJSON('https://jobicy.com/api/v2/remote-jobs?count=100')).jobs.map(j =>
+  make(j.jobTitle, j.companyName, 'Remote: ' + (j.jobGeo || ''), j.url, j.pubDate, 'Jobicy', false, {desc: plain(j.jobExcerpt), level: String(j.jobLevel || '')})) };
+CONFIG.greenhouse.forEach(t => LIVE['Greenhouse: ' + t] = async () => (await getJSON(`https://boards-api.greenhouse.io/v1/boards/${t}/jobs`)).jobs.map(j =>
+  make(j.title, NAMES[t] || t[0].toUpperCase() + t.slice(1), j.location?.name, j.absolute_url, j.first_published || j.updated_at, 'Greenhouse: ' + t, true,
+    {deadline: String(j.application_deadline || '').slice(0,10), detail: `https://boards-api.greenhouse.io/v1/boards/${t}/jobs/${j.id}`})));
+
+CONFIG.lever.forEach(s => LIVE['Lever: ' + s] = async () => (await getJSON(`https://api.lever.co/v0/postings/${s}?mode=json`)).map(j =>
+  make(j.text, NAMES[s] || s, [j.categories?.location, j.country === 'IN' ? 'India' : ''].filter(Boolean).join(', '), j.applyUrl || j.hostedUrl,
+    j.createdAt ? new Date(j.createdAt).toISOString() : '', 'Lever: ' + s, true, {desc: plain(j.descriptionPlain), intern: INTERN.test(j.text + ' ' + (j.categories?.commitment || ''))})));
+LIVE['Remote OK'] = async () => (await getJSON('https://remoteok.com/api')).filter(j => j.position).map(j =>
+  make(j.position, j.company, 'Remote' + (j.location ? ': ' + j.location : ''), j.url, j.date, 'Remote OK', false,
+    {desc: plain(j.description).slice(0,2000), salary: j.salary_min ? `USD ${j.salary_min} - ${j.salary_max}` : ''}));
+LIVE['Arbeitnow'] = async () => (await getJSON('https://www.arbeitnow.com/api/job-board-api')).data.map(j =>
+  make(j.title, j.company_name, (j.remote ? 'Remote, ' : '') + j.location, j.url, j.created_at ? new Date(j.created_at * 1000).toISOString() : '', 'Arbeitnow', false,
+    {desc: plain(j.description).slice(0,2000)}));
+
+/* ---------- country, from the location text ---------- */
+const COUNTRIES = {
+  'India': /\b(india|bengaluru|bangalore|hyderabad|pune|chennai|mumbai|delhi|gurugram|gurgaon|noida|kolkata|ahmedabad|kochi|coimbatore)\b/i,
+  'United States': /\b(united states|usa|u\.s\.|US|new york|san francisco|seattle|austin|chicago|boston|atlanta|los angeles|california|texas)\b|, (CA|NY|WA|TX|MA|IL)\b/,
+  'United Kingdom': /\b(united kingdom|UK|london|manchester|england|scotland)\b/i,
+  'Canada': /\b(canada|toronto|vancouver|montreal|ottawa)\b/i,
+  'Germany': /\b(germany|deutschland|berlin|munich|münchen|hamburg|frankfurt|cologne|köln|stuttgart|düsseldorf)\b/i,
+  'Ireland': /\b(ireland|dublin)\b/i, 'France': /\b(france|paris)\b/i, 'Netherlands': /\b(netherlands|amsterdam)\b/i,
+  'Spain': /\b(spain|madrid|barcelona)\b/i, 'Poland': /\b(poland|warsaw|krakow)\b/i, 'Singapore': /\bsingapore\b/i,
+  'Australia': /\b(australia|sydney|melbourne)\b/i, 'Japan': /\b(japan|tokyo)\b/i, 'Brazil': /\b(brazil|brasil|são paulo|sao paulo)\b/i,
+  'Mexico': /\bmexico\b/i, 'Israel': /\b(israel|tel aviv)\b/i, 'United Arab Emirates': /\b(UAE|united arab emirates|dubai|abu dhabi)\b/i
+};
+function countries(j) {
+  const found = Object.keys(COUNTRIES).filter(c => COUNTRIES[c].test(j.location));
+  if (found.length) return found;
+  return [/remote|anywhere|worldwide/i.test(j.location) ? 'Remote / Worldwide' : 'Other / not stated'];
+}
+function matches(j, p) {
+  const since = p.days === '' ? '' : new Date(Date.now() - Number(p.days)*864e5).toLocaleDateString('en-CA');
+  return (!p.country || countries(j).includes(p.country)) && (!p.company || j.company === p.company) && (!since || j.posted >= since);
+}
+// drop-downs list only what is in the loaded data, with counts
+function filterBar(kind, list) {
+  const p = pick[kind], box = $(kind + '-selects');
+  const select = (key, label, options) => {
+    const wrap = el('label', label), s = el('select');
+    s.append(new Option('All', ''));
+    options.forEach(([value, text]) => s.append(new Option(text, value)));
+    if (p[key] && !options.some(o => o[0] === p[key])) s.append(new Option(p[key] + ' (0)', p[key]));
+    s.value = p[key];
+    s.onchange = () => { p[key] = s.value; jobLimit = internLimit = 30; render(); box.querySelector(`[data-k="${key}"]`).focus(); };
+    s.dataset.k = key; wrap.append(s); return wrap;
+  };
+  const counted = values => Object.entries(values.reduce((m,v) => (m[v] = (m[v] || 0) + 1, m), {})).sort((a,b) => a[0].localeCompare(b[0])).map(([v,n]) => [v, `${v} (${n})`]);
+  box.replaceChildren(
+    select('country', 'Country', counted(list.flatMap(countries))),
+    select('company', 'Company', counted(list.filter(j => !p.country || countries(j).includes(p.country)).map(j => j.company).filter(Boolean))),
+    select('days', 'Posted', [['0','Today'], ['3','Last 3 days'], ['7','Last 7 days'], ['30','Last 30 days']]),
+    btn('Clear filters', () => { p.country = p.company = p.days = ''; if (kind === 'job') { filter = 'All'; document.querySelectorAll('#job-filters button').forEach(x => x.setAttribute('aria-pressed', x.textContent === 'All')); } render(); }));
+}
+
+function current(list) {
+  const cutoff = new Date(Date.now() - 45*864e5).toISOString().slice(0,10), seen = new Set();
+  return list.filter(j => {
+    const key = (j.title + '|' + j.company + '|' + j.location).toLowerCase();
+    if (!j.url || (j.deadline && j.deadline < today()) || (j.posted && j.posted < cutoff) || seen.has(key)) return false;
+    return seen.add(key);
+  }).sort((a,b) => b.posted.localeCompare(a.posted));
+}
+
+/* ---------- filters ---------- */
+const level = j => /\b(senior|sr\.?|staff|principal|lead|manager|director|head|architect)\b/i.test(j.title + ' ' + (j.level || '')) ? 'Experienced'
+  : /\b(intern|graduate|fresher|junior|jr\.?|entry|trainee|new grad|university)\b/i.test(j.title + ' ' + (j.level || '')) ? 'Fresher' : '';
+const t = re => j => re.test(j.title);
+const FILTERS = {
+  'All': () => true, 'Fresher': j => level(j) === 'Fresher', 'Experienced': j => level(j) === 'Experienced',
+  'Software Developer': t(/software|developer|full.?stack|back.?end|front.?end|\bSDE\b/i), 'Java Developer': t(/\bjava\b/i), 'Python Developer': t(/python/i),
+  'C/C++ Developer': t(/c\+\+|\bC\b(?![-#&+])|embedded/), 'Data Analyst': t(/data analy|analytics|business intelligence/i),
+  'AI & ML': t(/\bAI\b|\bML\b|machine learning|artificial intelligence|data scien/i), 'Testing': t(/\bQA\b|\btest|quality (assurance|engineer)|SDET/i),
+  'Cloud Computing': t(/cloud|devops|\bAWS\b|azure|site reliability/i), 'Cyber Security': t(/security|cyber/i),
+  'Remote': j => /remote/i.test(j.location),
+  'Saved': j => store.get('saved', []).some(s => s.url === j.url)
+};
+
+/* ---------- cards ---------- */
+function head(title, sub) {
+  const h = el('div', '', 'head'), box = el('div'), logo = el('span', (sub || title).slice(0,1).toUpperCase(), 'logo');
+  logo.setAttribute('aria-hidden', 'true'); box.append(el('h3', title), el('div', sub)); h.append(logo, box); return h;
+}
+function facts(pairs) { const d = el('dl'); pairs.forEach(([k,v]) => d.append(el('dt', k), el('dd', v || 'Not published'))); return d; }
+function report(j) {
+  const text = `Bad listing report\n${j.title} - ${j.company}\n${j.url}\nProblem: `;
+  if (CONFIG.contactEmail) location.href = `mailto:${CONFIG.contactEmail}?subject=Bad%20listing&body=${encodeURIComponent(text)}`;
+  else prompt('Copy this report and send it to the site owner:', text);
+}
+async function share(j) {
+  try {
+    if (navigator.share) await navigator.share({title: j.title + ' - ' + j.company, url: j.url});
+    else { await navigator.clipboard.writeText(j.url); alert('Link copied.'); }
+  } catch (e) { if (e.name !== 'AbortError') prompt('Copy this link:', j.url); }
+}
+function jobCard(j) {
+  const c = el('article', '', 'card');
+  c.append(head(j.title, j.company));
+  const rows = [['Location', j.location], ['Qualification', ''], ['Branches', ''], ['Passing year', ''],
+    [j.intern ? 'Duration' : 'Experience', j.intern ? '' : level(j) && level(j) + ' (from title)'], [j.intern ? 'Stipend' : 'Salary', j.salary],
+    ['Posted', j.posted], ['Apply by', j.deadline], ['Source', j.source], ['Last updated', fetchedAt && new Date(fetchedAt).toLocaleDateString()]];
+  c.append(facts(rows));
+  const d = el('details'), body = el('div'); body.style.whiteSpace = 'pre-wrap';
+  d.append(el('summary', 'Eligibility and description'), body);
+  d.ontoggle = async () => {
+    if (!d.open || body.textContent) return;
+    body.textContent = 'Loading…';
+    if (!j.desc && j.detail) { try { j.desc = plain((await getJSON(j.detail)).content); } catch (e) {} }
+    body.textContent = j.desc || 'No description available. See the original posting.';
+  };
+  const a = el('div', '', 'actions'), saved = () => store.get('saved', []).some(s => s.url === j.url);
+  const save = btn(saved() ? 'Saved ✓' : 'Save', () => {
+    const list = store.get('saved', []).filter(s => s.url !== j.url);
+    if (!saved()) list.push(j);
+    store.set('saved', list); save.textContent = saved() ? 'Saved ✓' : 'Save';
+  });
+  a.append(link(j.direct ? 'Apply Now' : 'View on ' + j.source, j.url, 'btn primary'), save, btn('Share', () => share(j)), btn('Report', () => report(j)));
+  c.append(d, a); return c;
+}
+function renderList(boxId, list, limit, more) {
+  const grid = el('div', '', 'grid');
+  grid.append(...list.slice(0, limit).map(jobCard));
+  $(boxId).replaceChildren(el('p', list.length ? list.length + ' openings, newest first' : 'No openings in the loaded data for this view.', 'mute'), grid);
+  if (list.length > limit) $(boxId).append(btn('Show more', more));
+}
+function driveCard(company, d) {
+  const c = el('article', '', 'card');
+  c.append(head(d.program, company), facts([['Status', d.status === 'Closed' || (d.deadline && d.deadline < today()) ? 'Closed' : d.status], ['Qualification', d.qualification], ['Branches', d.branches],
+    ['Passing year', d.year], ['Criteria', d.criteria], ['Package', d.salary], ['Register by', d.deadline], ['Verified on', d.verified]]));
+  const ol = el('ol'); d.stages.forEach(s => ol.append(el('li', s)));
+  c.append(ol, link(d.status === 'Closed' ? 'View official page (closed)' : 'View official page', d.apply, 'btn'));
+  return c;
+}
+function render() {
+  const all = current(items), jobs = all.filter(j => !j.intern), interns = all.filter(j => j.intern);
+  // saved jobs stay visible even after they leave the feed
+  const pool = filter === 'Saved' ? store.get('saved', []) : jobs;
+  filterBar('job', pool); filterBar('intern', interns);
+  const jobView = pool.filter(j => FILTERS[filter](j) && matches(j, pick.job));
+  renderList('job-list', jobView, jobLimit, () => { jobLimit += 30; render(); });
+  renderList('intern-list', interns.filter(j => matches(j, pick.intern)), internLimit, () => { internLimit += 30; render(); });
+  $('home-jobs').replaceChildren(...jobs.slice(0,6).map(jobCard));
+  $('home-interns').replaceChildren(...interns.slice(0,4).map(jobCard));
+  if (!jobs.length) $('home-jobs').append(el('p', 'No jobs loaded yet.', 'mute'));
+  if (!interns.length) $('home-interns').append(el('p', 'No internships in the current feeds.', 'mute'));
+  $('stats').replaceChildren(...[[jobs.length,'Jobs loaded'], [interns.length,'Internships loaded'], [companies.length,'Company guides']].map(([n,l]) => { const c = el('div','','card'); c.append(el('h2', String(n)), el('div', l, 'mute')); return c; }));
+}
+for (const name in FILTERS) {
+  const b = btn(name, () => { filter = name; jobLimit = 30; document.querySelectorAll('#job-filters button').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); });
+  b.setAttribute('aria-pressed', name === filter); $('job-filters').append(b);
+}
+
+/* ---------- companies ---------- */
+function renderCompanies() {
+  $('home-drives').replaceChildren(...companies.flatMap(c => c.drives.map(d => driveCard(c.name, d))));
+  $('company-list').replaceChildren(...companies.map(c => {
+    const d = el('details', '', 'card'); d.append(el('summary', c.name));
+    d.append(el('h3', 'Latest notifications'));
+    if (c.drives.length) c.drives.forEach(x => d.append(driveCard(c.name, x)));
+    else d.append(el('p', 'No verified drive recorded. Programme, eligibility, branches, passing year, criteria, package, deadline and direct application link: not verified. Check the official site.'));
+    const feed = current(items).filter(j => j.company.toLowerCase() === c.name.toLowerCase()).slice(0,5);
+    feed.forEach(j => d.append(jobCard(j)));
+    d.append(el('h3', 'Recruitment process'), el('p', c.processNote + (c.verified ? ' Checked ' + c.verified + '.' : ''), 'mute'));
+    const ol = el('ol'); c.process.forEach(s => ol.append(el('li', s))); d.append(ol);
+    d.append(el('h3', 'Preparation tips'), el('p', c.tips), el('h3', 'Sample questions (practice, not leaked or official)'));
+    const ul = el('ul'); c.questions.forEach(q => ul.append(el('li', q))); d.append(ul);
+    const a = el('div', '', 'actions');
+    a.append(link('View Careers', c.website, 'btn'), btn('Mock interview', () => { show('coach'); window.startMock(c); }));
+    d.append(a);
+    if (!c.linkSeen) d.append(el('p', 'This careers address has not been checked.', 'mute'));
+    return d;
+  }));
+}
+
+/* ---------- loading ---------- */
+function status(msg) { $('status').textContent = msg; }
+let lastRun = 0, busy = false;
+async function refresh() {
+  if (busy) return;
+  busy = true; lastRun = Date.now();
+  // hosted site: read the JSON files; from disk, data.js already supplied them
+  if (location.protocol.startsWith('http')) {
+    try {
+      const [j, i, c] = await Promise.all(['jobs','internships','companies'].map(n => getJSON(`data/${n}.json`)));
+      items = [...j.items, ...i.items]; companies = c.companies; fetchedAt = j.updated;
+    } catch (e) {}
+  }
+  render(); renderCompanies();
+  status('Fetching latest openings…');
+  const names = Object.keys(LIVE), results = await Promise.allSettled(names.map(n => LIVE[n]()));
+  const ok = names.filter((n,i) => results[i].status === 'fulfilled'), failed = names.filter(n => !ok.includes(n));
+  if (ok.length) {
+    items = [...items.filter(j => !ok.includes(j.source)), ...results.flatMap(r => r.value || [])];
+    fetchedAt = new Date().toISOString(); render(); renderCompanies();
+    status('Live openings fetched ' + new Date().toLocaleString() + '. ' + ok.length + ' of ' + names.length + ' sources loaded.');
+    if (failed.length) { const d = el('details'); d.append(el('summary', 'Unavailable sources (' + failed.length + ')'), el('div', failed.join(', '))); $('status').append(d); }
+  } else status('Could not fetch live openings. Check your connection and reload.' + (fetchedAt ? ' Showing data from ' + new Date(fetchedAt).toLocaleString() + '.' : ''));
+  busy = false;
+}
+const stale = () => Date.now() - lastRun > 3600e3;
+setInterval(() => { if (!document.hidden && stale()) refresh(); }, 60e3);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && lastRun && stale()) refresh(); });
+$('refresh').onclick = () => { if (Date.now() - lastRun < 300e3) status('Already up to date. You can refresh again 5 minutes after the last fetch.'); else refresh(); };
+
+/* ---------- learning modules: [title, explanation, example, exercise, [[question, answer]...]] ---------- */
+const MODULES = [
+ ['C Programming','C is a compiled language. Know data types, loops, functions, arrays, pointers and memory (malloc/free). A pointer stores an address.','int a = 10;\nint *p = &a;\n*p = 20;\nprintf("%d", a);   // 20','Write a function that swaps two integers using pointers.',[['What does sizeof(char) return?','1, by definition.'],['What happens if you forget free()?','The memory leaks while the program runs.']]],
+ ['C++ Programming','C++ adds classes, references, templates and the STL to C-style programming. RAII frees resources automatically when objects go out of scope.','#include <vector>\n#include <algorithm>\nstd::vector<int> v{3,1,2};\nstd::sort(v.begin(), v.end());   // 1 2 3','Create a Stack class using std::vector with push, pop and top.',[['Difference between a reference and a pointer?','A reference must be bound at creation and cannot be reseated; a pointer can be null and reassigned.'],['Why a virtual destructor?','So deleting through a base pointer also destroys the derived part.']]],
+ ['Java','Java compiles to bytecode that runs on the JVM, with garbage collection. Learn classes, interfaces, exceptions and collections.','Map<String,Integer> m = new HashMap<>();\nfor (String w : "a b a".split(" "))\n    m.merge(w, 1, Integer::sum);\nSystem.out.println(m);   // {a=2, b=1}','Count how often each character occurs in a string.',[['== versus equals() for strings?','== compares references; equals() compares content.'],['ArrayList versus LinkedList?','ArrayList gives O(1) index access; LinkedList is O(n) by index.']]],
+ ['Python','Python is dynamically typed with built-in lists, tuples, sets and dictionaries. Indentation defines blocks.','nums = [1, 2, 3, 4]\nsquares = [n*n for n in nums if n % 2 == 0]\nprint(squares)   # [4, 16]','Return the words of a sentence sorted by length.',[['List versus tuple?','Lists are mutable; tuples are not.'],['Why avoid def f(x=[])?','The default list is shared between calls.']]],
+ ['Data Structures and Algorithms','Choose structures by the operations you need. Big-O describes how cost grows with input size.','def two_sum(a, target):\n    seen = {}\n    for i, x in enumerate(a):\n        if target - x in seen:\n            return seen[target-x], i\n        seen[x] = i','Check whether brackets such as "([])" are balanced.',[['Which structure suits balanced brackets?','A stack.'],['Complexity of binary search?','O(log n) on sorted data.']]],
+ ['DBMS and SQL','A relational database stores tables linked by keys. Normalisation reduces repetition; transactions follow ACID.','SELECT dept, COUNT(*)\nFROM employee\nGROUP BY dept\nHAVING COUNT(*) > 5;','Write a query for the second highest salary.',[['WHERE versus HAVING?','WHERE filters rows; HAVING filters groups.'],['What is a foreign key?','A column referring to a key in another table.']]],
+ ['OOP','The four ideas are encapsulation, abstraction, inheritance and polymorphism.','class Shape:\n    def area(self): raise NotImplementedError\nclass Square(Shape):\n    def __init__(self, s): self.s = s\n    def area(self): return self.s ** 2\nprint(Square(3).area())   # 9','Add a Circle class and total the areas of a list of shapes.',[['Overloading versus overriding?','Overloading: same name, different parameters. Overriding: subclass replaces a method.'],['What is encapsulation?','Keeping data and methods together and controlling access.']]],
+ ['Operating Systems','The OS manages processes, memory, files and devices. Know scheduling, synchronisation, deadlock and paging.','Thread A holds lock 1 and waits for lock 2.\nThread B holds lock 2 and waits for lock 1.\nResult: deadlock. Fix: always lock 1 before lock 2.','For bursts 5, 3, 1 arriving together, find average waiting time under shortest job first.',[['Answer to the exercise?','Order 1,3,5: waits 0,1,4; average 1.67.'],['Four deadlock conditions?','Mutual exclusion, hold and wait, no preemption, circular wait.']]],
+ ['Computer Networks','Data moves through layers. TCP is connection-based and reliable; UDP is connectionless. DNS maps names to addresses.','Opening https://example.com:\n1. DNS lookup  2. TCP (or QUIC) connection\n3. TLS handshake  4. HTTP request and response','Find the number of usable hosts in a /26 IPv4 subnet.',[['Answer to the exercise?','64 - 2 = 62.'],['What does HTTP 404 mean?','The resource was not found.']]],
+ ['Aptitude','Core topics: percentages, ratios, averages, profit and loss, time-work, speed and probability.','Work: A takes 12 days, B 24.\nTogether per day: 1/12 + 1/24 = 1/8, so 8 days.','A price rises 20% and then falls 20%. What is the net change?',[['Answer to the exercise?','4% decrease.'],['Average speed for equal distances at 40 and 60 km/h?','48 km/h.']]],
+ ['Logical Reasoning','Look for the rule in series, codes, directions, blood relations and syllogisms.','2, 6, 12, 20, 30: differences 4, 6, 8, 10.\nNext difference 12, so 42.','If CAT is coded DBU, code DOG.',[['Answer to the exercise?','EPH.'],['Walk 3 km north, then 4 km east. Straight distance?','5 km.']]],
+ ['Verbal Ability','Revise tenses, agreement, articles and prepositions; practise reading comprehension.','Wrong: The list of items are long.\nRight: The list of items is long.','Correct: "She is working here since two years."',[['Answer to the exercise?','She has been working here for two years.'],['Synonym of "concise"?','Brief.']]],
+ ['Technical Interview','Explain your thinking, state assumptions and test your solution. Know every item on your resume.','Question: reverse a string.\nSay: "Two pointers, swap inward, O(n) time, O(1) extra space for a char array."','Explain one project in two minutes: problem, design, your part, result.',[['What if you do not know an answer?','Say so, then reason from what you know.'],['What should you check last?','Edge cases and complexity.']]],
+ ['HR Interview','Answer honestly with examples. Use STAR: Situation, Task, Action, Result.','"Our demo failed a day early (S). I owned the login module (T). I traced and fixed a session bug (A). The demo ran without errors (R)."','Write a STAR answer about a time you learned something quickly.',[['How to discuss a weakness?','Name a real one and what you are doing about it.'],['Should you ask questions?','Yes, prepare two about the role or team.']]]
+];
+function renderModules() {
+  const done = store.get('modules', []);
+  $('modules').replaceChildren(...MODULES.map(([name, why, ex, task, qs]) => {
+    const d = el('details', '', 'card'); d.append(el('summary', name), el('p', why), el('h3', 'Example'), el('pre', ex), el('h3', 'Exercise'), el('p', task), el('h3', 'Practice questions'));
+    qs.forEach(([q,a]) => { const x = el('details'); x.append(el('summary', q), el('p', a)); d.append(x); });
+    const label = el('label'), box = el('input'); box.type = 'checkbox'; box.checked = done.includes(name);
+    box.onchange = () => { const s = new Set(store.get('modules', [])); box.checked ? s.add(name) : s.delete(name); store.set('modules', [...s]); };
+    label.append(box, ' I have completed this module'); d.append(label); return d;
+  }));
+}
+function renderReadiness() {
+  const last = store.get('attempts', []).at(-1), done = store.get('modules', []).length;
+  $('readiness').replaceChildren(el('p', `Modules completed: ${done} of ${MODULES.length}`),
+    el('p', last ? `Latest assessment (${last.date}): ${last.avg}%, ${last.readiness}` : 'No assessment yet.'),
+    btn(last ? 'Retake assessment' : 'Take the assessment', () => show('coach'), 'primary'));
+}
+renderModules();
+show(location.hash.slice(1));
+</script>
+<script>
+/* Rule-based interview coach. No AI model and no network calls. */
+(() => {
+const chat = $('chat'), reply = $('reply');
+let run = 0;
+const say = (text, me) => { const m = el('div', text, 'msg' + (me ? ' me' : '')); chat.append(m); if (!$('coach').hidden) m.scrollIntoView({block:'nearest'}); return m; };
+const code = text => chat.append(el('pre', text));
+function choose(options) {
+  const id = run;
+  return new Promise(res => { const row = el('div','','actions'); options.forEach((o,i) => row.append(btn(o, () => { if (id !== run) return; reply.replaceChildren(); say(o, true); res(i); }))); reply.replaceChildren(row); });
+}
+function write(placeholder) {
+  return new Promise(res => {
+    const t = el('textarea'); t.placeholder = placeholder; t.setAttribute('aria-label', placeholder);
+    reply.replaceChildren(t, btn('Send', () => { if (!t.value.trim()) return t.focus(); const v = t.value.trim(); say(v, true); reply.replaceChildren(); res(v); }, 'primary'));
+  });
+}
+
+// question: [level 1-3, text, options, answer index]; each skill also has lesson, example, program, follow-up
+const S = (lesson, example, program, follow, qs) => ({lesson, example, program, follow, qs});
+const BANK = {
+ 'Technical concepts': S('A stack is last-in first-out; a queue is first-in first-out.','A pile of plates is a stack; a ticket line is a queue.','s = []\ns.append(1); s.append(2)\nprint(s.pop())   # 2',[0,'Items 1, 2, 3 are pushed on a stack. Which pops first?',['1','2','3'],2],
+   [[1,'Which structure is first-in first-out?',['Stack','Queue','Tree'],1],[2,'Which key uniquely identifies a row?',['Foreign key','Primary key','Index hint'],1],[3,'Which is NOT needed for deadlock?',['Circular wait','Hold and wait','Preemption'],2]]),
+ 'Output prediction': S('Trace code line by line and write down each variable. Two names can refer to one list.','b = a does not copy a list.','a = [1]\nb = a\nb.append(2)\nprint(a)   # [1, 2]',[0,'x = [5]; y = x; y[0] = 9; print(x[0])',['5','9','Error'],1],
+   [[1,'Python: print(7 // 2)',['3.5','3','4'],1],[2,'C: int i=5; printf("%d", i++); prints',['5','6','Undefined'],0],[3,'Python: def f(x, a=[]): a.append(x); return a\nf(1); print(f(2))',['[2]','[1, 2]','Error'],1]]),
+ 'Debugging': S('Check boundaries first: an array of length n has indexes 0 to n-1.','Using <= n in a loop reads one element too many.','for i in range(len(a)):   # 0 .. len(a)-1\n    print(a[i])',[0,'For an array of 4 items, the last valid index is',['4','3','5'],1],
+   [[1,'if x = 5: in Python fails because',['= assigns; use ==','x is reserved','5 needs quotes'],0],[2,'for(i=0;i<=n;i++) sum+=a[i]; for n elements is wrong because',['i should start at 1','it reads past the end','sum is a keyword'],1],[3,'A recursive function overflows the stack. Most likely cause?',['No reachable base case','Too many comments','Wrong variable name'],0]]),
+ 'Aptitude': S('A percentage is a fraction of 100. Find 10% first, then scale.','15% of 80: 10% is 8, 5% is 4, total 12.','def percent(p, n):\n    return p * n / 100\nprint(percent(15, 80))   # 12.0',[0,'What is 25% of 160?',['35','40','45'],1],
+   [[1,'15% of 240?',['32','36','40'],1],[2,'180 km in 2.5 hours is',['68 km/h','72 km/h','75 km/h'],1],[3,'A does a job in 12 days, B in 24. Together?',['8 days','9 days','18 days'],0]]),
+ 'Reasoning': S('Compare neighbouring terms: look at differences and ratios.','3, 6, 12: each doubles.','a = [3, 6, 12]\nprint([y - x for x, y in zip(a, a[1:])])   # [3, 6]',[0,'Next: 5, 10, 20, ?',['30','40','25'],1],
+   [[1,'Next: 2, 4, 8, 16, ?',['24','32','30'],1],[2,'Next: 2, 6, 12, 20, ?',['28','30','32'],1],[3,'All A are B. Some B are C. What must follow?',['Some A are C','All C are A','Neither'],2]]),
+ 'English communication': S('The verb agrees with the head noun, not the nearest noun.','"The box of pens is new."','subject = "box"   # singular\nprint(f"The {subject} of pens is new.")',[0,'The quality of these phones ___ good.',['are','is','were'],1],
+   [[1,'Choose the correct form.',["He don't know.","He doesn't know.",'He not know.'],1],[2,'I have worked here ___ 2022.',['for','since','from'],1],[3,'Neither answer ___ correct.',['are','is','were'],1]])
+};
+const LANG = {
+ C: S('A pointer holds an address; *p reads the value there.','int *p = &x; *p changes x.','int x = 1, *p = &x;\n*p = 4;\nprintf("%d", x);   // 4',[0,'int y=2,*q=&y; *q=7; y is',['2','7'],1],[[1,'Which gets the address of x?',['*x','&x','x*'],1],[2,'malloc returns memory on the',['stack','heap'],1],[3,'After free(p), using *p is',['safe','undefined behaviour'],1]]),
+ 'C++': S('A reference is another name for a variable.','int& r = x; changing r changes x.','int x = 1; int& r = x;\nr = 3;   // x is 3',[0,'int a=1; int& b=a; b=5; a is',['1','5'],1],[[1,'Which is a C++ container?',['vector','printf','typedef'],0],[2,'Runtime polymorphism needs',['virtual functions','macros','goto'],0],[3,'unique_ptr means',['shared ownership','single ownership'],1]]),
+ Java: S('equals() compares content; == compares references for objects.','new String("a") == new String("a") is false.','String a = new String("a"), b = new String("a");\nSystem.out.println(a.equals(b));   // true',[0,'To compare text content use',['==','equals()'],1],[[1,'Java bytecode runs on the',['JVM','BIOS','DNS'],0],[2,'Which disallows duplicates?',['List','Set','Array'],1],[3,'A checked exception must be',['caught or declared','ignored','final'],0]]),
+ Python: S('Lists are mutable; tuples are not.','t = (1,2); t[0] = 9 raises TypeError.','l = [1, 2]\nl[0] = 9\nprint(l)   # [9, 2]',[0,'Which can be changed in place?',['tuple','list','str'],1],[[1,'len({1,1,2}) is',['3','2','1'],1],[2,'dict lookup is on average',['O(1)','O(n)','O(n²)'],0],[3,'A generator produces values',['all at once','one at a time'],1]])
+};
+const CODING = [
+ {q:'Write a function that reverses a string.', keys:[/def|function|public|void|char|string/i,/for|while|\[::-1\]|reverse/i,/return|print|cout|=/i], model:'def reverse(s):\n    return s[::-1]\n\n# Without slicing: swap from both ends, O(n).'},
+ {q:'Write a function that returns the largest number in a list or array. Handle an empty input.', keys:[/for|while|max/i,/if/i,/return/i], model:'def largest(a):\n    if not a:\n        return None\n    best = a[0]\n    for x in a:\n        if x > best:\n            best = x\n    return best'}
+];
+const PLAN = {'Technical concepts':'Revise data structures, DBMS, OS and networks modules','Output prediction':'Trace ten short programs by hand','Debugging':'Fix boundary and base-case errors in old code','Coding':'Solve two array or string problems without help','Aptitude':'Do a timed 20-question aptitude set','Reasoning':'Do series, coding and syllogism sets','English communication':'Record and review two spoken answers',Programming:'Work through your language module and write three programs'};
+
+function reviewAnswer(text) {
+  const words = text.split(/\s+/).length, tips = []; let pts = 0;
+  if (words >= 40 && words <= 220) pts += 40; else tips.push(words < 40 ? 'Add detail: aim for 40–220 words.' : 'Make it shorter.');
+  if (/\d/.test(text)) pts += 20; else tips.push('Add a number where it is true.');
+  if (/\b(I|my)\b/.test(text)) pts += 20; else tips.push('Say what you did.');
+  if (/\b(because|result|so|therefore|for example|reduced|increased|improved)\b/i.test(text)) pts += 20; else tips.push('Give a reason, example or result.');
+  return {pts, text:`Structure score ${pts}/100. ${tips.join(' ') || 'Well structured.'}\nThis checks structure only, not whether the content is correct.`};
+}
+
+// teach until the follow-up is answered correctly or the student chooses to move on
+async function teach(b) {
+  for (let round = 1; ; round++) {
+    say((round === 1 ? 'Let us learn it. ' : 'Once more, step by step. ') + b.lesson);
+    say('Example: ' + b.example); say('Program:'); code(b.program);
+    say('Follow-up: ' + b.follow[1]);
+    if (await choose(b.follow[2]) === b.follow[3]) { say('Correct. You have got it.'); return true; }
+    say('Not yet. The answer is: ' + b.follow[2][b.follow[3]]);
+    if (await choose(['Explain again','Move on']) === 1) return false;
+  }
+}
+async function assess(b) {
+  let lvl = 2, got = 0, max = 0; const used = new Set();
+  for (let n = 0; n < 3; n++) {
+    const q = b.qs.filter(x => !used.has(x)).sort((x,y) => Math.abs(x[0]-lvl) - Math.abs(y[0]-lvl))[0];
+    used.add(q); say(`(Level ${q[0]}) ${q[1]}`);
+    const ok = await choose(q[2]) === q[3]; max += q[0];
+    if (ok) { got += q[0]; lvl = Math.min(3, lvl+1); say('Correct.'); }
+    else { say('Answer: ' + q[2][q[3]]); lvl = Math.max(1, lvl-1); if (await teach(b)) got += q[0] * 0.5; }
+  }
+  return Math.round(100 * got / max);
+}
+
+async function start() {
+  run++; chat.replaceChildren();
+  const saved = store.get('attempts', []);
+  say('Hello. I will ask one question at a time.' + (saved.length ? ` Last time you scored ${saved.at(-1).avg}% on ${saved.at(-1).date}.` : ''));
+  const pick = async (q, opts) => { say(q); return opts[await choose(opts)]; };
+  const p = {};
+  p.branch = await pick('What is your branch?', ['CSE / IT','ECE / EEE','Mechanical / Civil','MCA / BCA / BSc','Other']);
+  p.year = await pick('Graduation year?', ['2025 or earlier','2026','2027','2028','2029 or later']);
+  say('Which programming languages do you know? Type them, e.g. "Java, Python", or "none".');
+  p.languages = await write('Languages');
+  p.knowledge = await pick('How is your technical knowledge?', ['Beginner','Intermediate','Confident']);
+  say('Which companies are you targeting?'); p.targets = await write('e.g. TCS, Zoho');
+  p.level = await pick('How far is your placement preparation?', ['Just started','Practising','Interview ready']);
+  store.set('profile', p);
+  const known = Object.keys(LANG).filter(l => l === 'C' ? /\bc\b(?![+#])/i.test(p.languages) : l === 'C++' ? /c\+\+/i.test(p.languages) : new RegExp('\\b' + l + '\\b', 'i').test(p.languages));
+  const lang = known[0] || 'Python';
+  say(`Thank you. I will test ${lang}${known.length ? '' : ' (a good first language)'} and core skills.`);
+  const scores = {};
+  say('— ' + lang + ' —'); scores[lang + ' programming'] = await assess(LANG[lang]);
+  for (const name in BANK) { say('— ' + name + ' —'); scores[name] = await assess(BANK[name]); }
+
+  say('— Coding —');
+  const task = CODING[p.knowledge === 'Beginner' ? 0 : 1];
+  say(task.q + ' Use any language.');
+  const answer = await write('Your code');
+  const hits = task.keys.filter(k => k.test(answer)).length;
+  say(`I cannot run code. Your answer shows ${hits} of ${task.keys.length} expected parts. Compare with this solution:`); code(task.model);
+  say('Honestly, how correct was yours?');
+  const self = [100, 60, 20][await choose(['Fully correct','Partly correct','Not correct'])];
+  scores.Coding = Math.round(self * hits / task.keys.length);
+  if (scores.Coding < 70) say('Type the model solution yourself once, then explain each line aloud.');
+
+  say('Communication: introduce yourself as you would in an interview.');
+  const intro = reviewAnswer(await write('Your introduction')); say(intro.text);
+  scores['English communication'] = Math.round((scores['English communication'] + intro.pts) / 2);
+  finish(scores, p);
+}
+
+function finish(scores, p) {
+  const rows = Object.entries(scores), avg = Math.round(rows.reduce((a,r) => a + r[1], 0) / rows.length);
+  const readiness = avg >= 75 ? 'Ready for mock interviews' : avg >= 50 ? 'Developing' : 'Build the basics first';
+  const strong = rows.filter(r => r[1] >= 70).map(r => r[0]), weak = rows.filter(r => r[1] < 70).sort((a,b) => a[1]-b[1]).map(r => r[0]);
+  const gaps = rows.filter(r => r[1] < 40).map(r => r[0]);
+  const focus = weak.length ? weak : rows.sort((a,b) => a[1]-b[1]).slice(0,3).map(r => r[0]);
+  const plan = Array.from({length:14}, (_,i) => {
+    if (i === 6) return 'Revision and a timed mixed test';
+    if (i === 12) return `Mock interview for ${p.targets}`;
+    if (i === 13) return 'Retake this assessment and compare';
+    const s = focus[i % focus.length];
+    return `${s}: ${PLAN[s] || PLAN.Programming}`;
+  });
+  const card = el('div','','card'); card.append(el('h2', `Placement readiness: ${avg}% — ${readiness}`));
+  for (const [n,v] of Object.entries(scores)) { const m = el('div','','meter'), f = el('i'); f.style.width = v + '%'; m.append(f); card.append(el('div', `${n}: ${v}%`), m); }
+  card.append(el('p', 'Strengths: ' + (strong.join(', ') || 'None above 70% yet')), el('p', 'Weaknesses: ' + (weak.join(', ') || 'None below 70%')), el('p', 'Knowledge gaps (below 40%): ' + (gaps.join(', ') || 'None')), el('h3', '14-day study plan'));
+  const ol = el('ol'); plan.forEach(x => ol.append(el('li', x))); card.append(ol, el('p', 'A short practice check, not a prediction of selection.', 'mute'));
+  chat.append(card);
+  const attempts = store.get('attempts', []); attempts.push({date: today(), avg, readiness, scores, plan}); store.set('attempts', attempts.slice(-10));
+  if (attempts.length > 1) say('Your recent scores: ' + attempts.slice(-5).map(a => `${a.date}: ${a.avg}%`).join(' | '));
+  after();
+}
+async function after() {
+  say('What next?');
+  const i = await choose(['Company mock interview','Start again']);
+  if (i === 1) return start();
+  say('Choose a company.');
+  const c = await choose(companies.map(x => x.name)); mock(companies[c]);
+}
+async function mock(company) {
+  const id = ++run; chat.replaceChildren(); reply.replaceChildren();
+  say(`Mock interview: ${company.name}. These are practice questions, not official ones.`);
+  let total = 0;
+  for (const q of company.questions) {
+    say(q); const r = reviewAnswer(await write('Your answer')); if (id !== run) return; total += r.pts; say(r.text);
+  }
+  say(`Done. Average structure score: ${Math.round(total / company.questions.length)}/100.\nTip: ${company.tips}`);
+  const m = store.get('mocks', []); m.push({date: today(), company: company.name, score: Math.round(total / company.questions.length)}); store.set('mocks', m.slice(-20));
+  after();
+}
+window.startMock = mock;
+const bar = el('div','','actions'); bar.append(btn('Restart assessment', start)); chat.before(bar);
+start();
+refresh();
+})();
+</script>
+</body>
+</html>
